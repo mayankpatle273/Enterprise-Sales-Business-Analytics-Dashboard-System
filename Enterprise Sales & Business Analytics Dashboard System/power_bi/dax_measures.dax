@@ -1,0 +1,212 @@
+// =============================================================================
+// PRODUCTION DAX MEASURES LIBRARY FOR POWER BI
+// Project: Sales & Business Data Analysis Dashboard
+// Author: Lead BI Architect & Analytics Team
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// SECTION 1: FINANCIAL & EXECUTIVE CORE KPIs
+// -----------------------------------------------------------------------------
+
+Total Gross Revenue = 
+SUM(sales_transactions[total_gross_revenue])
+
+Total Discount Amount = 
+SUM(sales_transactions[discount_amount])
+
+Total Net Revenue = 
+SUM(sales_transactions[net_revenue])
+
+Total Cost of Goods Sold (COGS) = 
+SUM(sales_transactions[total_cost])
+
+Total Net Profit = 
+SUM(sales_transactions[net_profit])
+
+Profit Margin % = 
+DIVIDE(
+    [Total Net Profit],
+    [Total Net Revenue],
+    0
+)
+
+Total Orders Count = 
+DISTINCTCOUNT(sales_transactions[order_number])
+
+Total Units Sold = 
+SUM(sales_transactions[quantity])
+
+Average Order Value (AOV) = 
+DIVIDE(
+    [Total Net Revenue],
+    [Total Orders Count],
+    0
+)
+
+Average Unit Price = 
+AVERAGE(sales_transactions[unit_price])
+
+Effective Discount % = 
+DIVIDE(
+    [Total Discount Amount],
+    [Total Gross Revenue],
+    0
+)
+
+
+// -----------------------------------------------------------------------------
+// SECTION 2: TIME INTELLIGENCE & YEAR-OVER-YEAR (YoY) METRICS
+// -----------------------------------------------------------------------------
+
+YTD Net Revenue = 
+TOTALYTD(
+    [Total Net Revenue],
+    dim_date[Date]
+)
+
+Prior Year (PY) Net Revenue = 
+CALCULATE(
+    [Total Net Revenue],
+    SAMEPERIODLASTYEAR(dim_date[Date])
+)
+
+YoY Revenue Growth Amount = 
+[Total Net Revenue] - [Prior Year (PY) Net Revenue]
+
+YoY Revenue Growth % = 
+DIVIDE(
+    [YoY Revenue Growth Amount],
+    [Prior Year (PY) Net Revenue],
+    0
+)
+
+YTD Net Profit = 
+TOTALYTD(
+    [Total Net Profit],
+    dim_date[Date]
+)
+
+Prior Year (PY) Net Profit = 
+CALCULATE(
+    [Total Net Profit],
+    SAMEPERIODLASTYEAR(dim_date[Date])
+)
+
+YoY Profit Growth % = 
+DIVIDE(
+    [Total Net Profit] - [Prior Year (PY) Net Profit],
+    [Prior Year (PY) Net Profit],
+    0
+)
+
+Rolling 3-Month Net Revenue = 
+CALCULATE(
+    [Total Net Revenue],
+    DATESINPERIOD(
+        dim_date[Date],
+        MAX(dim_date[Date]),
+        -3,
+        MONTH
+    )
+)
+
+
+// -----------------------------------------------------------------------------
+// SECTION 3: SALES REP & TARGET ATTAINMENT MEASURES
+// -----------------------------------------------------------------------------
+
+Total Target Revenue = 
+SUM(targets[target_revenue])
+
+Target Variance Amount = 
+[Total Net Revenue] - [Total Target Revenue]
+
+Target Achievement % = 
+DIVIDE(
+    [Total Net Revenue],
+    [Total Target Revenue],
+    0
+)
+
+Sales Rep Performance Status = 
+SWITCH(
+    TRUE(),
+    ISBLANK([Total Target Revenue]), "No Target Set",
+    [Target Achievement %] >= 1.00, "Exceeded Target 🟢",
+    [Target Achievement %] >= 0.85, "Near Target 🟡",
+    "Below Target 🔴"
+)
+
+Active Sales Reps Count = 
+CALCULATE(
+    COUNTROWS(dim_sales_reps),
+    dim_sales_reps[status] = "Active"
+)
+
+Average Revenue Per Sales Rep = 
+DIVIDE(
+    [Total Net Revenue],
+    [Active Sales Reps Count],
+    0
+)
+
+
+// -----------------------------------------------------------------------------
+// SECTION 4: CUSTOMER INTELLIGENCE & SEGMENTATION
+// -----------------------------------------------------------------------------
+
+Total Active Customers = 
+DISTINCTCOUNT(sales_transactions[customer_id])
+
+New Customers Count = 
+CALCULATE(
+    DISTINCTCOUNT(sales_transactions[customer_id]),
+    FILTER(
+        dim_customers,
+        dim_customers[registration_date] IN VALUES(dim_date[Date])
+    )
+)
+
+Revenue Per Customer = 
+DIVIDE(
+    [Total Net Revenue],
+    [Total Active Customers],
+    0
+)
+
+Customer Recency (Days) = 
+DATEDIFF(
+    MAX(sales_transactions[order_date]),
+    TODAY(),
+    DAY
+)
+
+
+// -----------------------------------------------------------------------------
+// SECTION 5: DYNAMIC RANKING & CONDITIONAL FORMATTING
+// -----------------------------------------------------------------------------
+
+Product Revenue Rank = 
+IF(
+    HASONEVALUE(dim_products[product_name]),
+    RANKX(
+        ALL(dim_products),
+        [Total Net Revenue],
+        ,
+        DESC
+    )
+)
+
+Sales Rep Revenue Rank = 
+IF(
+    HASONEVALUE(dim_sales_reps[first_name]),
+    RANKX(
+        ALL(dim_sales_reps),
+        [Total Net Revenue],
+        ,
+        DESC
+    )
+)
+
+KPI Card Color Status = 
+IF([YoY Revenue Growth %] >= 0, "#10B981", "#EF4444")

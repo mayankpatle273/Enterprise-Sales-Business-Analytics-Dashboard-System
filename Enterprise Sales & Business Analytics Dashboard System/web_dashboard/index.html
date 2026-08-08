@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Sales & Business Data Analysis Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ApexCharts CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-chart-line brand-icon"></i>
+                <div class="brand-text">
+                    <h2>ApexAnalytics</h2>
+                    <span>Enterprise Intelligence</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#overview" class="nav-item active">
+                    <i class="fa-solid fa-house"></i> Overview Dashboard
+                </a>
+                <a href="#regional" class="nav-item">
+                    <i class="fa-solid fa-globe"></i> Regional Analytics
+                </a>
+                <a href="#reps" class="nav-item">
+                    <i class="fa-solid fa-user-group"></i> Sales Rep Quotas
+                </a>
+                <a href="#products" class="nav-item">
+                    <i class="fa-solid fa-boxes-stacked"></i> Product Matrix
+                </a>
+                <a href="#sql-explorer" class="nav-item" onclick="openSqlModal()">
+                    <i class="fa-solid fa-database"></i> SQL Query Explorer
+                </a>
+                <a href="#table-data" class="nav-item">
+                    <i class="fa-solid fa-table"></i> Transactions Table
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="system-status">
+                    <span class="pulse-dot"></span> SQL & BI Engine Active
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-navbar">
+                <div class="page-title">
+                    <h1>Sales & Business Data Analysis Dashboard</h1>
+                    <p>Multi-Year Financial Performance | SQL + Power BI + Excel Unified Engine</p>
+                </div>
+
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="openSqlModal()">
+                        <i class="fa-solid fa-code"></i> View SQL Queries
+                    </button>
+                    <button class="btn btn-primary" onclick="exportTableToCSV()">
+                        <i class="fa-solid fa-file-export"></i> Export Data CSV
+                    </button>
+                </div>
+            </header>
+
+            <!-- Filter Controls Bar -->
+            <section class="filter-bar card">
+                <div class="filter-group">
+                    <label><i class="fa-solid fa-map-location-dot"></i> Region Filter:</label>
+                    <select id="regionSelect" class="filter-select">
+                        <option value="ALL">All Regions (Global)</option>
+                        <option value="North America - East">North America - East</option>
+                        <option value="North America - West">North America - West</option>
+                        <option value="North America - Central">North America - Central</option>
+                        <option value="North America - South">North America - South</option>
+                        <option value="International - Europe">International - Europe</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label><i class="fa-solid fa-layer-group"></i> Product Category:</label>
+                    <select id="categorySelect" class="filter-select">
+                        <option value="ALL">All Categories</option>
+                        <option value="Technology">Technology</option>
+                        <option value="Furniture">Furniture</option>
+                        <option value="Software & Services">Software & Services</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label><i class="fa-solid fa-users"></i> Customer Segment:</label>
+                    <select id="segmentSelect" class="filter-select">
+                        <option value="ALL">All Segments</option>
+                        <option value="Enterprise">Enterprise</option>
+                        <option value="SMB">SMB</option>
+                        <option value="Government">Government</option>
+                        <option value="Consumer">Consumer</option>
+                    </select>
+                </div>
+
+                <div class="filter-group search-group">
+                    <label><i class="fa-solid fa-magnifying-glass"></i> Search:</label>
+                    <input type="text" id="searchInput" placeholder="Search orders, reps, products..." class="filter-input">
+                </div>
+            </section>
+
+            <!-- Executive KPI Cards Grid -->
+            <section class="kpi-grid">
+                <div class="kpi-card glass">
+                    <div class="kpi-header">
+                        <span class="kpi-title">TOTAL NET REVENUE</span>
+                        <i class="fa-solid fa-sack-dollar kpi-icon icon-revenue"></i>
+                    </div>
+                    <div class="kpi-value" id="kpiNetRevenue">$0.00</div>
+                    <div class="kpi-trend trend-up">
+                        <i class="fa-solid fa-arrow-trend-up"></i> +18.4% YoY Growth
+                    </div>
+                </div>
+
+                <div class="kpi-card glass">
+                    <div class="kpi-header">
+                        <span class="kpi-title">TOTAL NET PROFIT</span>
+                        <i class="fa-solid fa-chart-pie kpi-icon icon-profit"></i>
+                    </div>
+                    <div class="kpi-value" id="kpiNetProfit">$0.00</div>
+                    <div class="kpi-trend trend-up">
+                        <i class="fa-solid fa-arrow-trend-up"></i> +21.2% Net Margin
+                    </div>
+                </div>
+
+                <div class="kpi-card glass">
+                    <div class="kpi-header">
+                        <span class="kpi-title">OVERALL PROFIT MARGIN</span>
+                        <i class="fa-solid fa-percent kpi-icon icon-margin"></i>
+                    </div>
+                    <div class="kpi-value" id="kpiMargin">0.0%</div>
+                    <div class="kpi-trend trend-neutral">
+                        <i class="fa-solid fa-equals"></i> High Margin Tier
+                    </div>
+                </div>
+
+                <div class="kpi-card glass">
+                    <div class="kpi-header">
+                        <span class="kpi-title">AVERAGE ORDER VALUE</span>
+                        <i class="fa-solid fa-receipt kpi-icon icon-aov"></i>
+                    </div>
+                    <div class="kpi-value" id="kpiAOV">$0.00</div>
+                    <div class="kpi-trend trend-up">
+                        <i class="fa-solid fa-arrow-trend-up"></i> Enterprise Dominance
+                    </div>
+                </div>
+            </section>
+
+            <!-- Charts Section 1 -->
+            <section class="charts-grid">
+                <div class="chart-card card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-chart-area"></i> Monthly Net Revenue & Profit Trend</h3>
+                        <span class="badge">Multi-Year Timeline</span>
+                    </div>
+                    <div id="monthlyTrendChart" class="chart-container"></div>
+                </div>
+
+                <div class="chart-card card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-chart-pie"></i> Revenue Share by Region</h3>
+                        <span class="badge">Geographic Share</span>
+                    </div>
+                    <div id="regionalShareChart" class="chart-container"></div>
+                </div>
+            </section>
+
+            <!-- Charts Section 2 -->
+            <section class="charts-grid">
+                <div class="chart-card card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-user-check"></i> Sales Rep Quota Target vs Actual</h3>
+                        <span class="badge">Quota Attainment</span>
+                    </div>
+                    <div id="salesRepChart" class="chart-container"></div>
+                </div>
+
+                <div class="chart-card card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-chart-bar"></i> Top Revenue Generating Products</h3>
+                        <span class="badge">Product Performance</span>
+                    </div>
+                    <div id="productPerformanceChart" class="chart-container"></div>
+                </div>
+            </section>
+
+            <!-- Transactions Data Table -->
+            <section class="table-section card" id="table-data">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-list-check"></i> Detailed Sales Transactions Ledger</h3>
+                    <div class="table-info">
+                        Showing <span id="displayedCount">0</span> of <span id="totalCount">0</span> Transactions
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table" id="salesTable">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Date</th>
+                                <th>Customer</th>
+                                <th>Segment</th>
+                                <th>Category</th>
+                                <th>Product</th>
+                                <th>Sales Rep</th>
+                                <th>Region</th>
+                                <th>Channel</th>
+                                <th>Qty</th>
+                                <th>Net Revenue ($)</th>
+                                <th>Net Profit ($)</th>
+                                <th>Margin %</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- Injected dynamically via app.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- SQL Query Runner Explorer Modal -->
+    <div class="modal-backdrop" id="sqlModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-terminal"></i> Enterprise SQL Business Analytics Explorer</h3>
+                <button class="modal-close" onclick="closeSqlModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="sql-selector">
+                    <label>Select Predefined Business Query:</label>
+                    <select id="querySelect" onchange="loadQueryCode()">
+                        <option value="q1">Query 1: Executive KPI Summary Overview</option>
+                        <option value="q2">Query 2: Monthly Revenue & Profit YoY Trend</option>
+                        <option value="q3">Query 3: Top Products & Profit Margins</option>
+                        <option value="q4">Query 4: Sales Rep Target Attainment %</option>
+                        <option value="q5">Query 5: Customer RFM Segmentation Matrix</option>
+                    </select>
+                </div>
+                <div class="sql-code-container">
+                    <pre><code id="sqlCodeDisplay">-- SQL Query code will load here...</code></pre>
+                </div>
+                <div class="sql-description" id="sqlQueryDescription">
+                    Select a query above to view syntax and business context.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

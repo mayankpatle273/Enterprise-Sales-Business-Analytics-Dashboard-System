@@ -1,0 +1,223 @@
+===============================================================================
+       HOW TO RUN & SETUP GUIDE - SALES & BUSINESS DATA ANALYSIS DASHBOARD
+===============================================================================
+
+Is document me aapko Sales & Business Data Analysis Dashboard project ko step-by-step run karne ki beginner-friendly guide milegi. Is guide ko follow karke aap poore project ko bina kisi error ke aasani se run kar sakte hain.
+
+===============================================================================
+STEP 1: PREREQUISITES (PROJECT START KARNE SE PEHLE KYA INSTALL BONA CHAHIYE)
+===============================================================================
+
+Aapke computer me niche diye gaye software install hone chahiye (apne zarurat ke hisab se):
+
+1. Python 3.x (Optional, Excel file generate ya Zip banane ke liye)
+   - Download Link: https://www.python.org/downloads/
+   - Note: Install karte waqt "Add Python to PATH" check mark zaroor karein.
+
+2. Database Software (SQL Scripts run karne ke liye)
+   - MySQL Workbench: https://dev.mysql.com/downloads/workbench/
+   OR
+   - DBeaver (Universal Database Tool - Recommended): https://dbeaver.io/
+   OR
+   - PostgreSQL / MS SQL Server Management Studio (SSMS)
+
+3. Microsoft Excel (Excel Dashboard dekhte waqt)
+   - Microsoft Office 2016 / 2019 / 2021 / Office 365.
+
+4. Power BI Desktop (Power BI report design & DAX load karne ke liye)
+   - Free Download Link: https://powerbi.microsoft.com/desktop/
+
+5. Modern Web Browser (Web Dashboard view karne ke liye)
+   - Google Chrome, Microsoft Edge, Brave, ya Firefox.
+
+6. Code Editor (Optional - VS Code)
+   - VS Code Download: https://code.visualstudio.com/
+
+
+===============================================================================
+STEP 2: EXECUTION ORDER (KAUNSI FILE PEHLE RUN KARNI HAI)
+===============================================================================
+
+Recommended Execution Order:
+1. SQL Database Setup (`sql/` folder)
+2. Python Excel Generator (`generate_excel.py`)
+3. Excel Dashboard Inspection (`excel/` folder)
+4. Power BI Setup & DAX Import (`power_bi/` folder)
+5. Interactive Web Dashboard (`web_dashboard/` folder)
+6. Project Zip packaging (`create_zip.py`)
+
+
+===============================================================================
+STEP 3: SQL FILES KO KIS ORDER ME AUR KAISE RUN KARNA HAI
+===============================================================================
+
+SQL files ko HAMESHA niche diye gaye exact order me run karein:
+
+Order of Execution:
+  1st File: sql/01_schema_setup.sql          (Tables & Schema Structure)
+  2nd File: sql/02_data_insertion.sql         (Sample Sales Data Insert)
+  3rd File: sql/03_business_analytics_queries.sql (Business Analytics Queries)
+  4th File: sql/04_views_and_procedures.sql  (Views & Stored Procedures)
+
+Method A: Using MySQL Workbench
+-------------------------------
+1. MySQL Workbench open karein aur apne MySQL server se connect karein.
+2. Naya Database create karein terminal/query tab me:
+   CREATE DATABASE sales_analytics_db;
+   USE sales_analytics_db;
+3. Menu Bar me File -> Open SQL Script par click karein.
+4. `sql/01_schema_setup.sql` select karein aur Lightning Icon (Execute) par click karein.
+5. Fir `sql/02_data_insertion.sql` open karke execute karein.
+6. Fir `sql/03_business_analytics_queries.sql` open karke analytics queries run karein.
+7. End me `sql/04_views_and_procedures.sql` execute karein.
+
+Method B: Using Command Line (Terminal / Command Prompt)
+--------------------------------------------------------
+Terminal / Command Prompt open karein aur ye exact commands run karein:
+
+  # 1. MySQL me Login karein:
+  mysql -u root -p
+
+  # 2. Database create karein aur select karein:
+  CREATE DATABASE sales_analytics_db;
+  USE sales_analytics_db;
+
+  # 3. Terminal se direct SQL files load karne ka command:
+  mysql -u root -p sales_analytics_db < "sql/01_schema_setup.sql"
+  mysql -u root -p sales_analytics_db < "sql/02_data_insertion.sql"
+  mysql -u root -p sales_analytics_db < "sql/03_business_analytics_queries.sql"
+  mysql -u root -p sales_analytics_db < "sql/04_views_and_procedures.sql"
+
+
+===============================================================================
+STEP 4: PYTHON FILES KO KAISE RUN KARNA HAI
+===============================================================================
+
+Agar aap Excel file regenerate karna chahte hain ya ZIP bundle dobara banana chahte hain:
+
+1. Terminal / Command Prompt Open Karein:
+   Folder location: `c:\Users\Asus\OneDrive\Desktop\second project`
+
+2. Required Python Libraries Install Karein:
+   pip install openpyxl pandas
+
+3. Excel Dashboard Regenerate Karne Ka Command:
+   python generate_excel.py
+
+   Output aayega:
+   "Excel workbook successfully generated at: excel\Sales_Data_Analysis_Dashboard.xlsx"
+
+4. Project ZIP Package Dobara Banane Ka Command:
+   python create_zip.py
+
+   Output aayega:
+   "ZIP file successfully created at: ...\Sales_Business_Data_Analysis_Dashboard.zip"
+
+
+===============================================================================
+STEP 5: EXCEL DASHBOARD KAISE OPEN AUR REFRESH KARNA HAI
+===============================================================================
+
+1. `excel/` folder me jayein.
+2. `Sales_Data_Analysis_Dashboard.xlsx` file par double click karke Microsoft Excel me open karein.
+3. Excel Tabs Explore Karein:
+   - `Executive_KPI_Dashboard`: High level KPI cards aur dynamic Regional & Category summary tables.
+   - `Raw_Sales_Data`: Full transactions list jisme formulas (`=J2*K2`, `=M2*(1-L2)`) built-in hain.
+   - `Sales_Rep_Performance`: Rep quota targets vs actual achievement table.
+4. Data Refresh Karne ke liye:
+   - Agar aapne Raw_Sales_Data tab me naya order add kiya hai, to Executive_KPI_Dashboard tab me formulas automatic update ho jayenge (jaise `=SUMIF()`, `=COUNTIF()`).
+
+
+===============================================================================
+STEP 6: POWER BI DASHBOARD KAISE SETUP / RUN KARNA HAI
+===============================================================================
+
+1. Power BI Desktop open karein.
+2. Database Connect Karein (Jaise MySQL / SQL Server / Excel):
+   - Home tab -> Get Data -> Select "MySQL database" ya "Excel workbook".
+   - Server name `localhost` aur Database name `sales_analytics_db` enter karein.
+   - Import mode select karke Load par click karein.
+
+3. DAX Measures Add Karein:
+   - Power BI me Right side "Fields / Data" pane me Table select karein.
+   - Top Ribbon me "New Measure" click karein.
+   - `power_bi/dax_measures.dax` file se DAX code copy karke paste karein.
+   - Example DAX Measure:
+     Total Net Revenue = SUM(sales_transactions[net_revenue])
+
+4. Star Schema ERD Verify Karein:
+   - Left sidebar me "Model view" (Icon) par click karein.
+   - Compare karein [`power_bi/star_schema_documentation.md`](file:///c:/Users/Asus/OneDrive/Desktop/second%20project/power_bi/star_schema_documentation.md) file ke sath.
+   - Fact table `sales_transactions` ko dimension tables (`dim_customers`, `dim_products`, `dim_sales_reps`, `dim_regions`, `dim_date`) ke sath `1:*` relationship me connect karein.
+
+5. Visual Layout Design Guide:
+   - Report visuals build karne ke liye [`power_bi/power_bi_report_guide.md`](file:///c:/Users/Asus/OneDrive/Desktop/second%20project/power_bi/power_bi_report_guide.md) me diye gaye page-by-page guidelines use karein.
+
+
+===============================================================================
+STEP 7: WEB DASHBOARD KO KAISE RUN KARNA HAI
+===============================================================================
+
+Method A: Direct Double-Click (Sabse Aasan Method)
+-----------------------------------------------
+1. File Explorer me `web_dashboard/` folder me jayein.
+2. `index.html` file par double-click karein.
+3. Dashboard turant aapke default web browser (Chrome/Edge/Firefox) me open ho jayega!
+
+Method B: VS Code Live Server Extension (Recommended for Developers)
+------------------------------------------------------------------
+1. VS Code me `second project` folder open karein.
+2. Extensions tab (`Ctrl + Shift + X`) me jayein aur search karein "Live Server" (by Ritwick Dey).
+3. "Install" par click karein.
+4. `web_dashboard/index.html` file open karein.
+5. Bottom right corner me "Go Live" button par click karein ya Right click -> "Open with Live Server".
+
+Method C: Python Local HTTP Web Server (Terminal Command)
+---------------------------------------------------------
+Terminal / Command Prompt me ye command run karein:
+
+  # Web Dashboard directory me switch karein:
+  cd web_dashboard
+
+  # Local Python Web Server start karein (Port 8000):
+  python -m http.server 8000
+
+Browser me open karein: `http://localhost:8000`
+
+
+===============================================================================
+STEP 8: TROUBLESHOOTING & COMMON ERRORS SOLUTION
+===============================================================================
+
+ERROR 1: Python says "ModuleNotFoundError: No module named 'openpyxl'"
+FIX:
+Terminal me pip install command run karein:
+pip install openpyxl pandas
+
+ERROR 2: SQL Error "Unknown database 'sales_analytics_db'"
+FIX:
+Pehle `CREATE DATABASE sales_analytics_db;` run karein aur uske baad `USE sales_analytics_db;` zaroor execute karein.
+
+ERROR 3: SQL Error "Cannot add or update a child row: a foreign key constraint fails"
+FIX:
+Aapne SQL files galat order me run ki hain. Always run in exact order:
+1. 01_schema_setup.sql
+2. 02_data_insertion.sql
+3. 03_business_analytics_queries.sql
+4. 04_views_and_procedures.sql
+
+ERROR 4: Web Dashboard chart blank dikh raha hai
+FIX:
+Ensure karein ki internet connection active hai kyunki charts load karne ke liye ApexCharts CDN script use ho rahi hai.
+
+
+===============================================================================
+SUMMARY & QUICK RUN CHEATSHEET
+===============================================================================
+1. SQL DB Setup:       mysql < sql/01_schema_setup.sql -> 02 -> 03 -> 04
+2. Excel Build:        python generate_excel.py
+3. Web Dashboard View: Double click web_dashboard/index.html
+4. Zip Package:        python create_zip.py
+5. Read Documentation: Refer README.txt & HOW_TO_RUN.txt
+
+===============================================================================
